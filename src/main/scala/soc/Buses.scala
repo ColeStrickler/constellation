@@ -32,6 +32,7 @@ case class ConstellationSystemBusParams(
 }
 
 class ConstellationSystemBus(
+ 
   sbus_params: SystemBusParams, noc_params: TLNoCParams, name: String, context: HasTileLinkLocations,
   inlineNoC: Boolean
 )(implicit p: Parameters) extends TLBusWrapper(sbus_params, name) {
@@ -40,7 +41,8 @@ class ConstellationSystemBus(
     r.prefix := addressPrefixNexusNode
     addressPrefixNexusNode
   }
-
+   val rme = None
+   val dtu_uncached_region = None
   override def shouldBeInlined = inlineNoC
 
   private val system_bus_noc = noc_params match {
@@ -82,6 +84,8 @@ class ConstellationMemoryBus(mbus_params: MemoryBusParams, noc_params: TLNoCPara
     r.prefix := addressPrefixNexusNode
     addressPrefixNexusNode
   }
+  val rme = None
+  val dtu_uncached_region = None
 
   private val memory_bus_noc = noc_params match {
     case params: GlobalTLNoCParams => context.asInstanceOf[CanHaveGlobalNoC].globalNoCDomain {
@@ -118,7 +122,8 @@ case class ConstellationPeripheryBusParams(
 
 class ConstellationPeripheryBus(pbus_params: PeripheryBusParams, noc_params: TLNoCParams, name: String, context: HasTileLinkLocations, inlineNoC: Boolean)
   (implicit p: Parameters) extends TLBusWrapper(pbus_params, name) {
-
+    val rme = None
+    val dtu_uncached_region = None
   private val replicator = pbus_params.replication.map(r => LazyModule(new RegionReplicator(r)))
   val prefixNode = replicator.map { r =>
     r.prefix := addressPrefixNexusNode
